@@ -32,15 +32,15 @@ add_filter('upload_mimes', function ($mimes) {
   return $mimes;
 });
 
-// Trang cài đặt ACF: số điện thoại / Zalo
-add_action('acf/init', function () {
-  if (!function_exists('acf_add_options_page')) return;
-  acf_add_options_page(array(
-    'page_title' => 'Contact Button',
-    'menu_title' => 'Contact Button',
-    'menu_slug' => 'contact-button-settings',
-    'capability' => 'edit_posts',
-    'icon_url' => 'dashicons-phone',
-    'redirect' => false,
-  ));
-});
+// Options Page
+// add_action('acf/init', function () {
+//   if (!function_exists('acf_add_options_page')) return;
+//   acf_add_options_page(array(
+//     'page_title' => 'Contact Button',
+//     'menu_title' => 'Contact Button',
+//     'menu_slug' => 'contact-button-settings',
+//     'capability' => 'edit_posts',
+//     'icon_url' => 'dashicons-phone',
+//     'redirect' => false,
+//   ));
+// });
