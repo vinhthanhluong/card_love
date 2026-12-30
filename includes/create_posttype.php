@@ -1,271 +1,96 @@
 <?php
-/*======================/Create post type - Start /=============================*/
-function prefix_register_all() {
+/*======================/ Card types - Start /=============================*/
+/**
+ * Mỗi loại thiệp = 1 post type riêng + 1 taxonomy chọn theme riêng (<type>_theme).
+ * Các loại KHÔNG dùng chung dữ liệu với nhau.
+ *
+ * Thêm loại mới (vd school): bỏ comment 1 dòng trong card_types(), upload theme,
+ * vào Settings → Permalinks bấm Save (để WP nhận đường dẫn mới), rồi tạo field group ACF
+ * với Location "Post Type is School Card". Bên Next.js thêm module src/cards/school.
+ *
+ * Phải khớp với CARD_TYPES trong app Next.js (src/cards/registry.ts).
+ */
+function card_types()
+{
+	return array(
+		'love' => array('label' => 'Love Card', 'icon' => 'dashicons-heart'),
+		// 'school'   => array('label' => 'School Card', 'icon' => 'dashicons-welcome-learn-more'),
+		// 'baby'     => array('label' => 'Baby Card', 'icon' => 'dashicons-smiley'),
+		// 'personal' => array('label' => 'Personal Card', 'icon' => 'dashicons-id'),
+	);
+}
 
-	/* ========================================================================= */
-	$name = "Couple Card Post";
-	$singular_name = "Couple Card Post";
-	$menu_name = "Couple Card Post";
-	$name_admin_bar = "Couple Card Post";
-	$all_items = "All Items";
-	$add_new = "Add New";
-	$add_new_item = "Add New Item";
-	$edit_item = "Edit Item";
-	$new_item = "New Item";
-	$view_item = "View Item";
-	$search_items = "Search Items";
-	$not_found = "No items found.";
-	$not_found_in_trash = "No items found in Trash.";
-	$parent_item_colon = "Parent Items:";
+/** Taxonomy chọn theme của 1 loại thiệp: love → love_theme */
+function card_theme_taxonomy($type)
+{
+	return $type . '_theme';
+}
 
-	register_post_type(
-		'couple_card',
-		array(
+/** Post type có phải 1 loại thiệp không */
+function card_is_type($post_type)
+{
+	return isset(card_types()[$post_type]);
+}
+
+function card_register_types()
+{
+	foreach (card_types() as $type => $cfg) {
+		$label = $cfg['label'];
+
+		register_post_type($type, array(
 			'labels' => array(
-					'name' => __( $name, 'text_domain' ),
-					'singular_name' => __( $singular_name, 'text_domain' ),
-					'menu_name' => __( $menu_name, 'text_domain' ),
-					'name_admin_bar' => __( $name_admin_bar, 'text_domain' ),
-					'all_items' => __( $all_items, 'text_domain' ),
-					'add_new' => _x( $add_new, 'couple_card', 'text_domain' ),
-					'add_new_item' => __( $add_new_item, 'text_domain' ),
-					'edit_item' => __( $edit_item, 'text_domain' ),
-					'new_item' => __( $new_item, 'text_domain' ),
-					'view_item' => __( $view_item, 'text_domain' ),
-					'search_items' => __( $search_items, 'text_domain' ),
-					'not_found' => __( $not_found, 'text_domain' ),
-					'not_found_in_trash' => __( $not_found_in_trash, 'text_domain' ),
-					'parent_item_colon' => __( $parent_item_colon, 'text_domain' )
-				),
+				'name' => $label,
+				'singular_name' => $label,
+				'menu_name' => $label,
+				'name_admin_bar' => $label,
+				'all_items' => 'All Items',
+				'add_new' => 'Add New',
+				'add_new_item' => 'Add New ' . $label,
+				'edit_item' => 'Edit ' . $label,
+				'new_item' => 'New ' . $label,
+				'view_item' => 'View ' . $label,
+				'search_items' => 'Search Items',
+				'not_found' => 'No items found.',
+				'not_found_in_trash' => 'No items found in Trash.',
+			),
 			'public' => true,
 			'menu_position' => 20,
 			'show_in_rest' => true,
-			'supports' => array(
-				'title',
-				'editor',
-				'thumbnail',
-				'revisions'
-			),
-			'taxonomies' => array(
-				'couple_cate',
-				'couple_counterdays',
-				'couple_mp3',
-				// 'couple_albums',
-				'couple_albums_theme1',
-				'couple_albums_theme2',
-				'couple_background_album',
-			),
+			'supports' => array('title', 'editor', 'thumbnail', 'revisions'),
+			'taxonomies' => array(card_theme_taxonomy($type)),
 			'has_archive' => true,
-			'rewrite' => array(
-				'slug' => 'couple_card',
-				'with_front' => false
-			),
-			'menu_icon' => 'dashicons-welcome-write-blog'
-		)
-	);
+			'rewrite' => array('slug' => $type, 'with_front' => false),
+			'menu_icon' => $cfg['icon'],
+		));
 
-	// FOR BACKGROUND
-	$tax_name = "Category";
-	$tax_singular_name = "Category";
-	$tax_menu_name = "Category";
-	$tax_all_items = "All Category";
-	$tax_edit_item = "Edit Category";
-	$tax_view_item = "View Category";
-	$tax_update_item = "Update Category";
-	$tax_add_new_item = "Add New Category";
-	$tax_parent_item = "Parent Category";
-	$tax_parent_item_colon = "Parent Category:";
-	$tax_search_items = "Search Category";
-
-	register_taxonomy(
-		'couple_cate',
-		array(
-			'couple_card'
-		),
-		array(
-			'labels'            => array(
-				'name'              => _x($tax_name, 'couple_card', 'text_domain'),
-				'singular_name'     => _x($tax_singular_name, 'couple_card', 'text_domain'),
-				'menu_name'         => __($tax_menu_name, 'text_domain'),
-				'all_items'         => __($tax_all_items, 'text_domain'),
-				'edit_item'         => __($tax_edit_item, 'text_domain'),
-				'view_item'         => __($tax_view_item, 'text_domain'),
-				'update_item'       => __($tax_update_item, 'text_domain'),
-				'add_new_item'      => __($tax_add_new_item, 'text_domain'),
-				'parent_item'       => __($tax_parent_item, 'text_domain'),
-				'parent_item_colon' => __($tax_parent_item_colon, 'text_domain'),
-				'search_items'      => __($tax_search_items, 'text_domain')
+		register_taxonomy(card_theme_taxonomy($type), array($type), array(
+			'labels' => array(
+				'name' => 'Theme',
+				'singular_name' => 'Theme',
+				'menu_name' => 'Theme',
+				'all_items' => 'All Themes',
+				'edit_item' => 'Edit Theme',
+				'view_item' => 'View Theme',
+				'update_item' => 'Update Theme',
+				'add_new_item' => 'Add New Theme',
+				'search_items' => 'Search Themes',
 			),
 			'show_admin_column' => true,
-			'hierarchical'      => true,
-			'show_in_rest'=> true
-		)
-	);
-
-	// FOR ALBUMS
-	// $tax_name = "Albums";
-	// $tax_singular_name = "Albums";
-	// $tax_menu_name = "Albums";
-	// $tax_all_items = "All Albums";
-	// $tax_edit_item = "Edit Albums";
-	// $tax_view_item = "View Albums";
-	// $tax_update_item = "Update Albums";
-	// $tax_add_new_item = "Add New Albums";
-	// $tax_parent_item = "Parent Category";
-	// $tax_parent_item_colon = "Parent Category:";
-	// $tax_search_items = "Search Albums";
-
-	// register_taxonomy(
-	// 	'couple_albums',
-	// 	array(
-	// 		'couple_card'
-	// 	),
-	// 	array(
-	// 		'labels'            => array(
-	// 			'name'              => _x($tax_name, 'couple_card', 'text_domain'),
-	// 			'singular_name'     => _x($tax_singular_name, 'couple_card', 'text_domain'),
-	// 			'menu_name'         => __($tax_menu_name, 'text_domain'),
-	// 			'all_items'         => __($tax_all_items, 'text_domain'),
-	// 			'edit_item'         => __($tax_edit_item, 'text_domain'),
-	// 			'view_item'         => __($tax_view_item, 'text_domain'),
-	// 			'update_item'       => __($tax_update_item, 'text_domain'),
-	// 			'add_new_item'      => __($tax_add_new_item, 'text_domain'),
-	// 			'parent_item'       => __($tax_parent_item, 'text_domain'),
-	// 			'parent_item_colon' => __($tax_parent_item_colon, 'text_domain'),
-	// 			'search_items'      => __($tax_search_items, 'text_domain')
-	// 		),
-	// 		'show_admin_column' => true,
-	// 		'hierarchical'      => true,
-	// 		'show_in_rest'=> true
-	// 	)
-	// );
-
-	// FOR ALBUMS Theme 1
-	$tax_name = "Albums Theme 1";
-	$tax_singular_name = "Albums Theme 1";
-	$tax_menu_name = "Albums Theme 1";
-	$tax_all_items = "All Albums Theme 1";
-	$tax_edit_item = "Edit Albums Theme 1";
-	$tax_view_item = "View Albums Theme 1";
-	$tax_update_item = "Update Albums Theme 1";
-	$tax_add_new_item = "Add New Albums Theme 1";
-	$tax_parent_item = "Parent Category";
-	$tax_parent_item_colon = "Parent Category:";
-	$tax_search_items = "Search Albums Theme 1";
-
-	register_taxonomy(
-		'couple_albums_theme1',
-		array(
-			'couple_card'
-		),
-		array(
-			'labels'            => array(
-				'name'              => _x($tax_name, 'couple_card', 'text_domain'),
-				'singular_name'     => _x($tax_singular_name, 'couple_card', 'text_domain'),
-				'menu_name'         => __($tax_menu_name, 'text_domain'),
-				'all_items'         => __($tax_all_items, 'text_domain'),
-				'edit_item'         => __($tax_edit_item, 'text_domain'),
-				'view_item'         => __($tax_view_item, 'text_domain'),
-				'update_item'       => __($tax_update_item, 'text_domain'),
-				'add_new_item'      => __($tax_add_new_item, 'text_domain'),
-				'parent_item'       => __($tax_parent_item, 'text_domain'),
-				'parent_item_colon' => __($tax_parent_item_colon, 'text_domain'),
-				'search_items'      => __($tax_search_items, 'text_domain')
-			),
-			'show_admin_column' => true,
-			'hierarchical'      => true,
-			'show_in_rest'=> true
-		)
-	);
-
-	// FOR ALBUMS Theme 2
-	$tax_name = "Albums Theme 2";
-	$tax_singular_name = "Albums Theme 2";
-	$tax_menu_name = "Albums Theme 2";
-	$tax_all_items = "All Albums Theme 2";
-	$tax_edit_item = "Edit Albums Theme 2";
-	$tax_view_item = "View Albums Theme 2";
-	$tax_update_item = "Update Albums Theme 2";
-	$tax_add_new_item = "Add New Albums Theme 2";
-	$tax_parent_item = "Parent Category";
-	$tax_parent_item_colon = "Parent Category:";
-	$tax_search_items = "Search Albums Theme 2";
-
-	register_taxonomy(
-		'couple_albums_theme2',
-		array(
-			'couple_card'
-		),
-		array(
-			'labels'            => array(
-				'name'              => _x($tax_name, 'couple_card', 'text_domain'),
-				'singular_name'     => _x($tax_singular_name, 'couple_card', 'text_domain'),
-				'menu_name'         => __($tax_menu_name, 'text_domain'),
-				'all_items'         => __($tax_all_items, 'text_domain'),
-				'edit_item'         => __($tax_edit_item, 'text_domain'),
-				'view_item'         => __($tax_view_item, 'text_domain'),
-				'update_item'       => __($tax_update_item, 'text_domain'),
-				'add_new_item'      => __($tax_add_new_item, 'text_domain'),
-				'parent_item'       => __($tax_parent_item, 'text_domain'),
-				'parent_item_colon' => __($tax_parent_item_colon, 'text_domain'),
-				'search_items'      => __($tax_search_items, 'text_domain')
-			),
-			'show_admin_column' => true,
-			'hierarchical'      => true,
-			'show_in_rest'=> true
-		)
-	);
-
-	// FOR BACKGROUND ALBUM
-	$tax_name = "Background Album";
-	$tax_singular_name = "Background Album";
-	$tax_menu_name = "Background Album";
-	$tax_all_items = "All Background Album";
-	$tax_edit_item = "Edit Background Album";
-	$tax_view_item = "View Background Album";
-	$tax_update_item = "Update Background Album";
-	$tax_add_new_item = "Add New Background Album";
-	$tax_parent_item = "Parent Category";
-	$tax_parent_item_colon = "Parent Category:";
-	$tax_search_items = "Search Background Album";
-
-	register_taxonomy(
-		'couple_background_album',
-		array(
-			'couple_card'
-		),
-		array(
-			'labels'            => array(
-				'name'              => _x($tax_name, 'couple_card', 'text_domain'),
-				'singular_name'     => _x($tax_singular_name, 'couple_card', 'text_domain'),
-				'menu_name'         => __($tax_menu_name, 'text_domain'),
-				'all_items'         => __($tax_all_items, 'text_domain'),
-				'edit_item'         => __($tax_edit_item, 'text_domain'),
-				'view_item'         => __($tax_view_item, 'text_domain'),
-				'update_item'       => __($tax_update_item, 'text_domain'),
-				'add_new_item'      => __($tax_add_new_item, 'text_domain'),
-				'parent_item'       => __($tax_parent_item, 'text_domain'),
-				'parent_item_colon' => __($tax_parent_item_colon, 'text_domain'),
-				'search_items'      => __($tax_search_items, 'text_domain')
-			),
-			'show_admin_column' => true,
-			'hierarchical'      => true,
-			'show_in_rest'=> true
-		)
-	);
+			'hierarchical' => true,
+			'show_in_rest' => true,
+		));
+	}
 }
+add_action('init', 'card_register_types', 0);
 
-add_action( 'init', 'prefix_register_all', 0 );
-function prefix_flush_rewrite_rules() {
+add_action('after_switch_theme', function () {
 	flush_rewrite_rules();
-}
-add_action( 'after_switch_theme', 'prefix_flush_rewrite_rules' );
-
+});
 
 /* change color for icon menu admin */
-function replace_admin_menu_icons_css() { ?>
+function replace_admin_menu_icons_css()
+{ ?>
 	<style>
-		/* #adminmenu #menu-posts, */
 		#adminmenu #menu-posts,
 		#adminmenu #menu-comments,
 		#adminmenu #menu-posts-featured_item,
@@ -275,6 +100,5 @@ function replace_admin_menu_icons_css() { ?>
 		}
 	</style>
 <?php }
-add_action( 'admin_head', 'replace_admin_menu_icons_css' );
-/*======================/Create post type - end /=============================*/
-?>
+add_action('admin_head', 'replace_admin_menu_icons_css');
+/*======================/ Card types - End /=============================*/
