@@ -56,7 +56,7 @@ function card_register_types()
 			'public' => true,
 			'menu_position' => 20,
 			'show_in_rest' => true,
-			'supports' => array('title', 'editor', 'thumbnail', 'revisions'),
+			'supports' => array('title', 'thumbnail'),
 			'taxonomies' => array(card_theme_taxonomy($type)),
 			'has_archive' => true,
 			'rewrite' => array('slug' => $type, 'with_front' => false),

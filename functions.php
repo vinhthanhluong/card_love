@@ -9,6 +9,7 @@ require_once get_stylesheet_directory() . '/includes/setup.php';
 require_once get_stylesheet_directory() . '/includes/create_posttype.php';
 require_once get_stylesheet_directory() . '/includes/headless_api.php';
 require_once get_stylesheet_directory() . '/includes/frontend.php';
+require_once get_stylesheet_directory() . '/includes/media_folders.php';
 
 if (is_admin()) {
   require_once get_stylesheet_directory() . '/includes/admin.php';
